@@ -5,7 +5,13 @@ Copy this directory into the root of a static HTTPS repository. For GitHub, ente
 1. In CleanFin, select the exact movie or episode version and embedded audio track.
 2. Enter the edition name and mark each mute or skip using the original preview. Check event timing on the selected cut. Mark coverage reviewed only after watching the complete title for the categories in the record.
 3. Save and export the record. Put it in the provider repository, for example `movies/tmdb/<id>/theatrical-eng.json` or `television/tmdb/<episode-id>/broadcast-eng.json`.
-4. Add a manifest row with the same IDs, edition, runtime, language, and revision as the record, plus its relative `path`. Submit both files together for review. Advance the revision when changing a published record.
+4. Commit the exported JSON or submit it in a pull request. GitHub Actions validates records and regenerates `manifest.json` automatically on main. Do not edit the manifest manually. Advance the revision when changing a published record.
+
+## Record paths
+
+Use `movies/tmdb/<id>/<edition>-<language>.json` or `television/tmdb/<episode-id>/<edition>-<language>.json`. If only IMDb is available, use `movies/imdb/<id>/` or `television/imdb/<episode-id>/` instead. Use one file per compatible edition and audio language; add a distinct filename suffix for different runtimes if needed. Official records must have `coverageReviewed: true`.
+
+To regenerate locally, install `jsonschema` and run `python3 generate_manifest.py` followed by `python3 validate.py`. The workflow can also be run manually from the Actions tab. A failed validation leaves the manifest unchanged, but does not undo a direct commit to main. Review changes through pull requests when possible.
 
 Playback uses zero-based milliseconds on the source timeline. Start is inclusive and end is exclusive. A mute silences the selected embedded audio; a skip removes audio and video for the interval. Categories are lowercase IDs such as `language` and `violence`. Set a word family on language events so user preferences can apply to all supported variants. Store the literal word or phrase in `word` when it is available. Keep optional `label` text uncensored, short, and free of subtitle passages and private information. Audio language uses Jellyfin's track language normalized to an ISO 639-2/3 code, such as `eng`, `fra` or `spa`. Check the track language shown in CleanFin before editing the record.
 
